@@ -19,7 +19,7 @@ class MockEmbeddingProvider implements EmbeddingProvider {
     return {
       embeddings: input.texts.map(() => Array(384).fill(0.1)),
       modelInfo: {
-        provider: "huggingface",
+        provider: "huggingface-local",
         model: "intfloat/multilingual-e5-small",
         dimensions: 384,
       },

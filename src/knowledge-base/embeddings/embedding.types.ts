@@ -1,4 +1,9 @@
-export type EmbeddingProviderName = "huggingface" | "openai";
+
+export type EmbeddingProviderName =
+  | "huggingface-local"
+  | "huggingface-hosted"
+  | "openai";
+
 export type EmbeddingTask = "document" | "query";
 
 export interface EmbeddingModelInfo {

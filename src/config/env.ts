@@ -24,14 +24,19 @@ const envSchema = z.object({
 
   // Embedding Configuration (Phase 3.5)
   EMBEDDING_PROVIDER: z
-    .enum(["huggingface", "openai"])
-    .default("huggingface"),
+    .enum([
+      "huggingface-local",
+      "huggingface-hosted",
+      "openai",
+    ])
+    .default("huggingface-local"),
 
   EMBEDDING_MODEL: z
     .string()
     .min(1, "EMBEDDING_MODEL is required")
     .default("intfloat/multilingual-e5-small"),
 
+  // Required only for hosted Hugging Face inference.
   HF_TOKEN: z.string().optional(),
 });
 

@@ -4,6 +4,7 @@ import { env } from "../../config/env.js";
 import type {
   EmbeddingModelInfo,
   EmbeddingProviderConfig,
+  EmbeddingProviderName,
 } from "./embedding.types.js";
 
 const MODEL_DIMENSIONS: Record<string, number> = {
@@ -15,24 +16,26 @@ function getModelDimensions(model: string): number {
   const dimensions = MODEL_DIMENSIONS[model];
 
   if (!dimensions) {
-    throw new Error(
-      `Unsupported embedding model: ${model}`,
-    );
+    throw new Error(`Unsupported embedding model: ${model}`);
   }
 
   return dimensions;
 }
 
 function validateProviderModel(
-  provider: EmbeddingProviderConfig["provider"],
+  provider: EmbeddingProviderName,
   model: string,
 ): void {
+  const isHuggingFace =
+    provider === "huggingface-local" ||
+    provider === "huggingface-hosted";
+
   if (
-    provider === "huggingface" &&
+    isHuggingFace &&
     model !== "intfloat/multilingual-e5-small"
   ) {
     throw new Error(
-      `Model ${model} is not configured for the Hugging Face provider.`,
+      `Model ${model} is not configured for ${provider}.`,
     );
   }
 

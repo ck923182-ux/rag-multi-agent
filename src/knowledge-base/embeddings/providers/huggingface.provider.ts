@@ -5,29 +5,26 @@ import type {
   EmbeddingResult,
 } from "../embedding.types.js";
 
-import type { EmbeddingProvider } from "../embedding-provider.interface.js";
+import type {
+  EmbeddingProvider,
+} from "../embedding-provider.interface.js";
 
-import { embeddingConfig } from "../embedding.config.js";
+const HOSTED_MODEL = "intfloat/multilingual-e5-small";
+const EMBEDDING_DIMENSIONS = 384;
 
-export class HuggingFaceEmbeddingProvider implements EmbeddingProvider {
-  private readonly modelInfo: EmbeddingModelInfo;
+export class HuggingFaceEmbeddingProvider
+  implements EmbeddingProvider
+{
+  private readonly modelInfo: EmbeddingModelInfo = {
+    provider: "huggingface-hosted",
+    model: HOSTED_MODEL,
+    dimensions: EMBEDDING_DIMENSIONS,
+  };
 
   constructor(private readonly apiToken: string) {
     if (!apiToken.trim()) {
       throw new Error("Hugging Face API token is required.");
     }
-
-    if (embeddingConfig.provider !== "huggingface") {
-      throw new Error(
-        "Embedding configuration is not set to Hugging Face.",
-      );
-    }
-
-    this.modelInfo = {
-      provider: embeddingConfig.provider,
-      model: embeddingConfig.model,
-      dimensions: embeddingConfig.dimensions,
-    };
   }
 
   async embed(input: EmbeddingInput): Promise<EmbeddingResult> {
