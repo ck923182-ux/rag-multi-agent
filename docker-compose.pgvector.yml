@@ -1,0 +1,25 @@
+services:
+  postgres-vector:
+    image: pgvector/pgvector:pg18
+    container_name: rag-postgres-vector
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: rag_multi_agent
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${PGVECTOR_DB_PASSWORD}
+
+    ports:
+      - "5433:5432"
+
+    volumes:
+      - rag_pgvector_data:/var/lib/postgresql
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d rag_multi_agent"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  rag_pgvector_data:
