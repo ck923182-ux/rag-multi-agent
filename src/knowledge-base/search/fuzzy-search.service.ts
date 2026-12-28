@@ -3,11 +3,22 @@ import {
 } from "./fuzzy-search.repository.js";
 
 import type {
+  FuzzySearchRepository,
+} from "./fuzzy-search.repository.js";
+
+import type {
   FuzzySearchInput,
   FuzzySearchResponse,
 } from "./fuzzy-search.types.js";
 
 export class FuzzySearchService {
+  constructor(
+    private readonly repository: Pick<
+      FuzzySearchRepository,
+      "search"
+    > = fuzzySearchRepository,
+  ) {}
+
   async search(
     input: FuzzySearchInput,
   ): Promise<FuzzySearchResponse> {
@@ -17,7 +28,7 @@ export class FuzzySearchService {
     const topK = input.topK ?? 5;
     const threshold = input.threshold ?? 0.30;
 
-    const results = await fuzzySearchRepository.search({
+    const results = await this.repository.search({
       tenantId: input.tenantId.trim(),
       query,
       topK,

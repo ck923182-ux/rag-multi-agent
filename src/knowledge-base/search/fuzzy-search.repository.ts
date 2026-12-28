@@ -97,7 +97,7 @@ export class FuzzySearchRepository {
         chunkIndex: row.chunk_index,
         content: row.content,
         tokenCount: row.token_count,
-        similarity: row.similarity,
+        similarity: Number(row.similarity),
         source: {
           documentTitle: row.document_title,
           sourceType: row.source_type,
