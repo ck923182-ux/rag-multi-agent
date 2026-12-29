@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShopEasy AI — Multi-Agent Support Platform</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #121a30;
+      --panel-alt: #18223d;
+      --border: #253357;
+      --text: #e8eefc;
+      --muted: #93a4c8;
+      --accent: #5b8cff;
+      --accent-glow: rgba(91, 140, 255, 0.22);
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --purple: #a78bfa;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #182752 0%, var(--bg) 48%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .shell {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 20px 24px 48px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 18px 22px;
+      background: rgba(18, 26, 48, 0.9);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      backdrop-filter: blur(10px);
+      margin-bottom: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .logo-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #4f7cff, #7b61ff);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1rem;
+      color: #fff;
+      box-shadow: 0 6px 18px var(--accent-glow);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .header-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.77rem;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--panel-alt);
+      color: var(--text);
+    }
+
+    .pill.ok { border-color: rgba(34, 197, 94, 0.45); color: #86efac; background: rgba(34, 197, 94, 0.12); }
+    .pill.warn { border-color: rgba(245, 158, 11, 0.45); color: #fcd34d; background: rgba(245, 158, 11, 0.12); }
+    .pill.bad { border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; background: rgba(239, 68, 68, 0.12); }
+    .pill.info { border-color: rgba(91, 140, 255, 0.45); color: #bfdbfe; background: rgba(91, 140, 255, 0.12); }
+    .pill.purple { border-color: rgba(167, 139, 250, 0.45); color: #ddd6fe; background: rgba(167, 139, 250, 0.12); }
+
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+
+    button {
+      font: inherit;
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    button:active { transform: scale(0.98); }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      font-size: 0.79rem;
+      font-weight: 600;
+    }
+    .btn-ghost:hover { color: var(--text); border-color: var(--accent); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #4f7cff, #7b61ff);
+      color: white;
+      font-weight: 600;
+      padding: 12px 22px;
+      box-shadow: 0 6px 20px var(--accent-glow);
+    }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-primary:disabled { opacity: 0.55; cursor: wait; }
+
+    nav.tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      padding: 10px 18px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.88rem;
+    }
+
+    .tab-btn.active {
+      color: white;
+      background: var(--panel-alt);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 16px;
+    }
+
+    .card h2 {
+      font-size: 0.98rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .query-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .query-row input[type="text"] {
+      flex: 1;
+      min-width: 240px;
+      padding: 13px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .query-row input[type="text"]:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    .presets-label {
+      font-size: 0.74rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-top: 14px;
+      margin-bottom: 7px;
+      font-weight: 600;
+    }
+
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .preset-btn {
+      font-size: 0.8rem;
+      padding: 7px 12px;
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      color: #c8d6f5;
+    }
+    .preset-btn:hover { border-color: var(--accent); color: white; }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(37, 51, 87, 0.7);
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .kpi {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    .kpi .label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi .value { font-size: 1.55rem; font-weight: 700; margin-top: 4px; }
+    .kpi .sub { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+
+    .answer-box {
+      white-space: pre-wrap;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      font-size: 0.94rem;
+      line-height: 1.65;
+    }
+
+    .wave-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .wave-box {
+      background: var(--bg);
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .wave-box .wave-title {
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+
+    .list-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+
+    .list-item:last-child { margin-bottom: 0; }
+    .list-item strong { font-size: 0.9rem; }
+    .meta { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+
+    .bar {
+      height: 6px;
+      border-radius: 999px;
+      background: #1f2b4a;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .bar > span { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--green)); }
+
+    textarea.json-input {
+      width: 100%;
+      min-height: 70px;
+      background: var(--bg);
+      color: #dbeafe;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.8rem;
+      margin: 8px 0;
+      resize: vertical;
+    }
+
+    pre.code {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 0.78rem;
+      overflow-x: auto;
+      max-height: 280px;
+      color: #cbd5e1;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .empty { color: var(--muted); font-size: 0.86rem; font-style: italic; }
+
+    .arrow { color: var(--muted); font-weight: 700; }
+
+    details summary {
+      cursor: pointer;
+      color: var(--muted);
+      font-size: 0.82rem;
+      margin-top: 10px;
+    }
+
+    footer {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="brand">
+        <div class="logo-mark">AI</div>
+        <div>
+          <h1>ShopEasy AI — Multi-Agent Support Platform</h1>
+          <p id="tenantSubtitle">Enterprise Retrieval, Order Intelligence &amp; Operations Workspace</p>
+        </div>
+      </div>
+      <div class="header-badges">
+        <span class="pill ok"><span class="dot"></span> System Operational</span>
+        <span class="pill info" id="toolsBadge">Integrations: —</span>
+        <span class="pill warn" id="ollamaBadge"><span class="dot"></span> Checking AI Engine...</span>
+        <button class="btn-ghost" id="resetBtn" title="Clear session analytics, traces, and captured events">Reset Workspace</button>
+      </div>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="assistant">AI Assistant</button>
+      <button class="tab-btn" data-tab="observability">Analytics &amp; Traces</button>
+      <button class="tab-btn" data-tab="kb">Knowledge Insights</button>
+      <button class="tab-btn" data-tab="tools">Integrations &amp; Tools</button>
+    </nav>
+
+    <!-- TAB 1: AI ASSISTANT -->
+    <section class="tab-panel active" id="tab-assistant">
+      <div class="card">
+        <h2>
+          Unified Customer &amp; Operations Assistant
+          <span class="pill purple" id="activeModelPill">Grounded Synthesis Engine</span>
+        </h2>
+        <div class="query-row">
+          <input
+            type="text"
+            id="queryInput"
+            placeholder="Ask about orders, returns, warranties, products, pricing, or live inventory..."
+          />
+          <button class="btn-primary" id="runQueryBtn">Ask Assistant</button>
+        </div>
+
+        <div class="presets-label">Suggested Scenarios</div>
+        <div class="presets">
+          <button class="preset-btn" data-q="Where is my order ORD-1001 and can I return it?">Order Status &amp; Return Policy</button>
+          <button class="preset-btn" data-q="What is the price and stock availability of ProBook Laptop?">Product Price &amp; Live Stock</button>
+          <button class="preset-btn" data-q="Is SKU-DC-200 in stock?">Low-Stock Check (SKU-DC-200)</button>
+          <button class="preset-btn" data-q="Is SKU-KB-300 available?">Out-of-Stock Check (SKU-KB-300)</button>
+          <button class="preset-btn" data-q="Do you offer same-day drone delivery to Mars?">Unsupported Question (Escalation)</button>
+        </div>
+
+        <div class="toggle-row">
+          <input type="checkbox" id="useLlmToggle" />
+          <label for="useLlmToggle">
+            <strong>Enable Generative AI Response Polish</strong>
+            (uses configured LLM provider with automatic grounded fallback)
+          </label>
+        </div>
+      </div>
+
+      <div id="queryResultArea" style="display:none;">
+        <div class="card">
+          <h2>
+            Assistant Response
+            <span id="reviewBadge"></span>
+          </h2>
+          <div class="answer-box" id="answerBox"></div>
+          <div class="meta" id="answerMeta"></div>
+          <div id="warningList" style="margin-top:10px;"></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h2>Intelligent Routing &amp; Execution Pipeline</h2>
+            <div id="routingReasons"></div>
+            <div class="wave-row" id="executionWaves"></div>
+          </div>
+
+          <div class="card">
+            <h2>Verified Knowledge Sources</h2>
+            <div id="citationsList"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Specialist Agent Activity</h2>
+          <div id="stepsList"></div>
+          <details>
+            <summary>View structured API response payload (JSON)</summary>
+            <pre class="code" id="rawJson" style="margin-top:8px;"></pre>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: ANALYTICS & TRACES -->
+    <section class="tab-panel" id="tab-observability">
+      <div class="kpi-grid" id="obsKpis"></div>
+      <div class="grid-2">
+        <div class="card">
+          <h2>Recent Execution Traces</h2>
+          <div id="tracesList"></div>
+        </div>
+        <div class="card">
+          <h2>System Errors &amp; Diagnostics</h2>
+          <div id="errorsList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: KNOWLEDGE INSIGHTS -->
+    <section class="tab-panel" id="tab-kb">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Prioritized Knowledge Gaps</h2>
+          <div id="gapsList"></div>
+        </div>
+        <div class="card">
+          <h2>Recommended Articles &amp; Updates</h2>
+          <div id="suggestionsList"></div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h2>Content Freshness Alerts</h2>
+          <div id="staleList"></div>
+        </div>
+        <div class="card">
+          <h2>Unanswered &amp; Low-Confidence Queries</h2>
+          <div id="unansweredList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: INTEGRATIONS & TOOLS -->
+    <section class="tab-panel" id="tab-tools">
+      <div class="card">
+        <h2>
+          Connected Integrations &amp; Tool Registry
+          <span class="pill info" id="toolsCountPill">0 connected</span>
+        </h2>
+        <p class="meta" style="margin-bottom:14px;">
+          Execute connected WordPress, CRM, Product Catalog, and MCP adapters with built-in input validation and audit logging.
+        </p>
+        <div class="grid-2" id="toolsGrid"></div>
+      </div>
+    </section>
+
+    <footer>
+      Multi-Agent RAG Platform • Multi-Tenant Architecture • Citation-Backed AI with Automated Fallback &amp; Analytics
+    </footer>
+  </div>
+
+  <script>
+    const SAMPLE_TOOL_ARGS = {
+      "wordpress.search_posts": { search: "return", perPage: 2, type: "post" },
+      "wordpress.get_post": { id: 1, type: "post" },
+      "crm.get_customer": { externalId: "CRM-PRIYA-01" },
+      "crm.find_customer_by_email": { email: "priya@shopeasy.in" },
+      "crm.list_orders": { customerExternalId: "CRM-PRIYA-01", limit: 5 },
+      "product_api.get_product": { sku: "SKU-LP-100" },
+      "product_api.search_products": { query: "ProBook", limit: 5 },
+      "product_api.get_inventory": { sku: "SKU-DC-200" },
+      "mcp.check_sla": { topic: "shipping" },
+    };
+
+    const AGENT_LABELS = {
+      customer_support: "Knowledge Support",
+      user_crm: "Customer & Orders",
+      product: "Product Catalog",
+      inventory: "Inventory Service",
+      kb_tracking: "Coverage Monitor",
+    };
+
+    let statusData = null;
+
+    function labelForAgent(type) {
+      return AGENT_LABELS[type] || type;
+    }
+
+    function esc(text) {
+      return String(text ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function statusClass(status) {
+      if (status === "completed" || status === "succeeded" || status === "ok" || status === "low") return "ok";
+      if (status === "needs_fallback" || status === "warning" || status === "medium") return "warn";
+      if (status === "failed" || status === "error" || status === "critical" || status === "high") return "bad";
+      return "info";
+    }
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        const target = btn.dataset.tab;
+        document.getElementById(`tab-${target}`).classList.add("active");
+        if (target === "observability") loadObservability();
+        if (target === "kb") loadKbIntelligence();
+        if (target === "tools") loadTools();
+      });
+    });
+
+    document.querySelectorAll(".preset-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.getElementById("queryInput").value = btn.dataset.q;
+        runQuery();
+      });
+    });
+
+    document.getElementById("runQueryBtn").addEventListener("click", runQuery);
+    document.getElementById("queryInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") runQuery();
+    });
+
+    document.getElementById("useLlmToggle").addEventListener("change", (e) => {
+      const pill = document.getElementById("activeModelPill");
+      if (e.target.checked && statusData) {
+        pill.textContent = `AI Engine: ${statusData.llm.configuredProvider}/${statusData.llm.configuredModel}`;
+      } else {
+        pill.textContent = "Grounded Synthesis Engine";
+      }
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", async () => {
+      await fetch("/api/reset", { method: "POST" });
+      document.getElementById("queryResultArea").style.display = "none";
+      loadObservability();
+      loadKbIntelligence();
+    });
+
+    async function loadStatus() {
+      const res = await fetch("/api/status");
+      statusData = await res.json();
+      document.getElementById("tenantSubtitle").textContent =
+        `Workspace: ${statusData.tenantName} • ${statusData.agents.length} Specialist Agents • ${statusData.sampleData.kbChunks} Knowledge Articles • ${statusData.sampleData.products} Products • ${statusData.sampleData.orders} Orders`;
+      document.getElementById("toolsBadge").textContent = `Integrations: ${statusData.toolsCount}`;
+      const ollamaBadge = document.getElementById("ollamaBadge");
+      if (statusData.llm.ollamaOnline) {
+        ollamaBadge.className = "pill ok";
+        ollamaBadge.innerHTML = `<span class="dot"></span> AI Engine Ready (${esc(statusData.llm.ollamaModels.join(", ") || statusData.llm.configuredModel)})`;
+      } else {
+        ollamaBadge.className = "pill warn";
+        ollamaBadge.innerHTML = `<span class="dot"></span> Grounded Mode Active`;
+      }
+    }
+
+    async function runQuery() {
+      const query = document.getElementById("queryInput").value.trim();
+      if (!query) return;
+
+      const btn = document.getElementById("runQueryBtn");
+      const useLlm = document.getElementById("useLlmToggle").checked;
+      btn.disabled = true;
+      btn.textContent = useLlm ? "Generating..." : "Processing...";
+
+      try {
+        const res = await fetch("/api/query", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ query, useLlm }),
+        });
+        const data = await res.json();
+        renderQueryResult(data);
+      } catch (err) {
+        alert("Request failed: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Ask Assistant";
+      }
+    }
+
+    function renderQueryResult(data) {
+      document.getElementById("queryResultArea").style.display = "block";
+      const syn = data.synthesized;
+
+      document.getElementById("answerBox").textContent = syn?.answer || "No response generated.";
+      document.getElementById("answerMeta").textContent =
+        `Request ID: ${data.requestId} • Status: ${data.status} • Engine: ${syn?.synthesizer || "—"} • Confidence: ${((syn?.overallConfidence ?? 0) * 100).toFixed(0)}% • Response Time: ${data.totalLatencyMs} ms`;
+
+      const reviewBadge = document.getElementById("reviewBadge");
+      if (syn?.needsHumanReview) {
+        reviewBadge.innerHTML = `<span class="pill warn">Needs Agent Escalation</span>`;
+      } else {
+        reviewBadge.innerHTML = `<span class="pill ok">Verified &amp; Grounded</span>`;
+      }
+
+      const warnEl = document.getElementById("warningList");
+      if (data.warnings?.length) {
+        warnEl.innerHTML = data.warnings
+          .map((w) => `<span class="pill warn" style="margin:3px 4px 0 0;">${esc(w)}</span>`)
+          .join("");
+      } else {
+        warnEl.innerHTML = "";
+      }
+
+      const reasonsEl = document.getElementById("routingReasons");
+      reasonsEl.innerHTML = (data.routing?.reasons || [])
+        .map(
+          (r) => `
+          <div class="list-item">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong>${esc(labelForAgent(r.agentType))}</strong>
+              <span class="pill info">relevance ${Math.round(Number(r.score) * 100)}%</span>
+            </div>
+            <div class="meta">${esc(r.reason)}</div>
+          </div>`,
+        )
+        .join("") || `<p class="empty">Direct routing mode.</p>`;
+
+      const wavesEl = document.getElementById("executionWaves");
+      const waves = data.executionWaves || [data.selectedAgents];
+      wavesEl.innerHTML = waves
+        .map(
+          (wave, idx) => `
+          <div class="wave-box">
+            <div class="wave-title">Stage ${idx + 1} (${wave.length > 1 ? "parallel" : "single"})</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              ${wave.map((a) => `<span class="pill purple">${esc(labelForAgent(a))}</span>`).join("")}
+            </div>
+          </div>${idx < waves.length - 1 ? '<span class="arrow">→</span>' : ""}`,
+        )
+        .join("");
+
+      const citationsEl = document.getElementById("citationsList");
+      const evidenceItems = data.stepResults
+        ?.find((s) => s.agentType === "customer_support")
+        ?.response?.evidence?.items || [];
+      if (evidenceItems.length === 0) {
+        citationsEl.innerHTML = `<p class="empty">No matching knowledge base articles found. Automatically logged under Knowledge Insights for team review.</p>`;
+      } else {
+        citationsEl.innerHTML = evidenceItems
+          .map(
+            (item) => `
+            <div class="list-item">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                <strong>[${esc(item.citationId)}] ${esc(item.source.documentTitle)}</strong>
+                <span class="pill ok">${(item.confidence * 100).toFixed(0)}%</span>
+              </div>
+              <div class="meta">${esc(item.excerpt)}</div>
+              <div class="bar"><span style="width:${Math.round(item.confidence * 100)}%"></span></div>
+              <div class="meta">Retrieval: ${esc(item.matchedBy.join(", "))} • Source: ${esc(item.source.sourceType)}</div>
+            </div>`,
+          )
+          .join("");
+      }
+
+      document.getElementById("stepsList").innerHTML = (data.stepResults || [])
+        .map(
+          (step) => `
+          <div class="list-item">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <strong>${esc(labelForAgent(step.agentType))}</strong>
+              <div>
+                <span class="pill ${statusClass(step.status)}">${esc(step.status)}</span>
+                <span class="pill info">${step.durationMs} ms</span>
+              </div>
+            </div>
+            <div class="meta">${esc(step.response?.summary || step.skipReason || "")}</div>
+          </div>`,
+        )
+        .join("");
+
+      document.getElementById("rawJson").textContent = JSON.stringify(data, null, 2);
+    }
+
+    async function loadObservability() {
+      const res = await fetch("/api/observability");
+      const { snapshot, recentSpans } = await res.json();
+
+      const kpis = [
+        { label: "Agent Executions", value: snapshot.agents.totalRuns, sub: `${snapshot.agents.completed} succeeded / ${snapshot.agents.failed} failed` },
+        { label: "Knowledge Searches", value: snapshot.search.totalSearches, sub: `avg confidence ${(snapshot.search.avgConfidence * 100).toFixed(0)}%` },
+        { label: "AI Tokens Used", value: snapshot.llm.totalTokens, sub: `${snapshot.llm.totalCalls} model call(s)` },
+        { label: "Estimated AI Cost", value: `$${snapshot.llm.totalEstimatedCostUsd.toFixed(4)}`, sub: "Local inference = $0" },
+        { label: "Latency (p95)", value: `${snapshot.agents.latency.p95Ms}ms`, sub: `median: ${snapshot.agents.latency.p50Ms}ms` },
+        { label: "Integration Calls", value: snapshot.tools.totalCalls, sub: `${snapshot.tools.succeeded} succeeded` },
+        { label: "Active Errors", value: snapshot.errors.totalErrors, sub: "Across all services" },
+      ];
+
+      document.getElementById("obsKpis").innerHTML = kpis
+        .map(
+          (k) => `
+          <div class="kpi">
+            <div class="label">${esc(k.label)}</div>
+            <div class="value">${esc(k.value)}</div>
+            <div class="sub">${esc(k.sub)}</div>
+          </div>`,
+        )
+        .join("");
+
+      document.getElementById("tracesList").innerHTML =
+        recentSpans.length === 0
+          ? `<p class="empty">Submit a question in AI Assistant to record live execution traces.</p>`
+          : recentSpans
+              .slice()
+              .reverse()
+              .slice(0, 15)
+              .map(
+                (s) => `
+                <div class="list-item">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                    <strong>${esc(s.name)}</strong>
+                    <div>
+                      <span class="pill ${statusClass(s.status)}">${esc(s.status)}</span>
+                      <span class="pill info">${s.durationMs} ms</span>
+                    </div>
+                  </div>
+                  <div class="meta">Trace ID: ${esc(s.traceId.slice(0, 12))}… ${s.errorMessage ? "• " + esc(s.errorMessage) : ""}</div>
+                </div>`,
+              )
+              .join("");
+
+      document.getElementById("errorsList").innerHTML =
+        snapshot.errors.recent.length === 0
+          ? `<p class="empty">No errors detected. All services healthy.</p>`
+          : snapshot.errors.recent
+              .slice()
+              .reverse()
+              .map(
+                (e) => `
+                <div class="list-item">
+                  <div style="display:flex;justify-content:space-between;">
+                    <strong>${esc(e.code)}</strong>
+                    <span class="pill bad">${esc(e.source)}</span>
+                  </div>
+                  <div class="meta">${esc(e.message)}</div>
+                </div>`,
+              )
+              .join("");
+    }
+
+    async function loadKbIntelligence() {
+      const res = await fetch("/api/kb-intelligence");
+      const report = await res.json();
+
+      document.getElementById("gapsList").innerHTML =
+        report.gaps.length === 0
+          ? `<p class="empty">All queried topics are currently covered by the knowledge base.</p>`
+          : report.gaps
+              .map(
+                (g) => `
+                <div class="list-item">
+                  <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <strong>${esc(g.topicLabel)}</strong>
+                    <span class="pill ${statusClass(g.priority)}">${esc(g.priority)} priority</span>
+                  </div>
+                  <div class="meta">Requests: ${g.queryCount} (unanswered: ${g.unansweredCount}, low confidence: ${g.lowConfidenceCount})</div>
+                  <div class="meta">Example: "${esc(g.sampleQueries[0])}"</div>
+                </div>`,
+              )
+              .join("");
+
+      document.getElementById("suggestionsList").innerHTML =
+        report.suggestions.length === 0
+          ? `<p class="empty">No new content recommendations right now.</p>`
+          : report.suggestions
+              .map(
+                (s) => `
+                <div class="list-item">
+                  <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <strong>${esc(s.suggestedTitle)}</strong>
+                    <span class="pill info">${esc(s.recommendedAction.replace(/_/g, " "))}</span>
+                  </div>
+                  <div class="meta">${esc(s.reason)}</div>
+                  <div class="meta">Suggested Outline: ${esc(s.outline.join(" • "))}</div>
+                </div>`,
+              )
+              .join("");
+
+      document.getElementById("staleList").innerHTML =
+        report.staleDocuments.length === 0
+          ? `<p class="empty">All knowledge base articles are up to date.</p>`
+          : report.staleDocuments
+              .map(
+                (d) => `
+                <div class="list-item">
+                  <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <strong>${esc(d.title)}</strong>
+                    <span class="pill ${statusClass(d.severity)}">${esc(d.severity)} • ${d.ageDays}d old</span>
+                  </div>
+                  <div class="meta">${esc(d.recommendedAction)}</div>
+                </div>`,
+              )
+              .join("");
+
+      const combined = [...report.unansweredQueries, ...report.lowConfidenceQueries];
+      document.getElementById("unansweredList").innerHTML =
+        combined.length === 0
+          ? `<p class="empty">No unanswered or low-confidence questions recorded.</p>`
+          : combined
+              .map(
+                (q) => `
+                <div class="list-item">
+                  <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <strong>"${esc(q.sampleQuery)}"</strong>
+                    <span class="pill warn">${q.count} request(s)</span>
+                  </div>
+                  <div class="meta">Avg confidence: ${(q.avgConfidence * 100).toFixed(0)}% • ${esc(q.eventTypes.join(", "))}</div>
+                </div>`,
+              )
+              .join("");
+    }
+
+    async function loadTools() {
+      const res = await fetch("/api/tools");
+      const { tools } = await res.json();
+      document.getElementById("toolsCountPill").textContent = `${tools.length} connected`;
+
+      document.getElementById("toolsGrid").innerHTML = tools
+        .map((tool, i) => {
+          const sample = JSON.stringify(SAMPLE_TOOL_ARGS[tool.name] || {}, null, 2);
+          return `
+            <div class="list-item">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                <strong>${esc(tool.name)}</strong>
+                <span class="pill purple">${esc(tool.toolType)}</span>
+              </div>
+              <div class="meta">${esc(tool.description)}</div>
+              <textarea class="json-input" id="tool-args-${i}">${esc(sample)}</textarea>
+              <button class="btn-primary" style="padding:7px 14px;font-size:0.8rem;" onclick="runTool('${esc(tool.name)}', ${i})">Run Integration</button>
+              <pre class="code" id="tool-out-${i}" style="display:none;margin-top:8px;"></pre>
+            </div>`;
+        })
+        .join("");
+    }
+
+    window.runTool = async function (toolName, idx) {
+      const out = document.getElementById(`tool-out-${idx}`);
+      out.style.display = "block";
+      out.textContent = "Running...";
+      try {
+        const args = JSON.parse(document.getElementById(`tool-args-${idx}`).value || "{}");
+        const res = await fetch("/api/tools/run", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ toolName, args }),
+        });
+        const data = await res.json();
+        out.textContent = JSON.stringify(data, null, 2);
+      } catch (err) {
+        out.textContent = "Error: " + err.message;
+      }
+    };
+
+    loadStatus();
+  </script>
+</body>
+</html>
